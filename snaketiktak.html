@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMER ZONE</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#080d0b;
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
+}
+
+header{
+background:#101b15;
+padding:20px;
+border-bottom:2px solid #39ff88;
+}
+
+header h1{
+color:#39ff88;
+letter-spacing:3px;
+}
+
+main{padding:15px}
+
+.game{
+background:#14221a;
+padding:20px;
+border:1px solid #39ff88;
+border-radius:18px;
+max-width:420px;
+margin:25px auto;
+}
+
+button{
+background:#39ff88;
+color:#07140b;
+border:0;
+border-radius:9px;
+padding:13px 20px;
+font-weight:bold;
+margin:5px;
+cursor:pointer;
+}
+
+canvas{
+background:#020604;
+border:2px solid #39ff88;
+width:100%;
+max-width:320px;
+}
+
+.controls button{
+width:60px;
+height:48px;
+font-size:20px;
+}
+
+.ttt-board{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+max-width:300px;
+margin:20px auto;
+}
+
+.cell{
+width:100%;
+aspect-ratio:1;
+margin:0;
+padding:0;
+font-size:42px;
+font-weight:bold;
+background:#07140b;
+color:#39ff88;
+border:2px solid #39ff88;
+border-radius:12px;
+}
+
+#tttMessage{
+color:#39ff88;
+font-size:20px;
+font-weight:bold;
+}
+
+footer{
+padding:25px;
+color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GAMER ZONE</h1>
+<p>PLAY • ENJOY • REPEAT</p>
+</header>
+
+<main>
+
+<h2>WELCOME TO GAMER ZONE</h2>
+<p>Your Ultimate Browser Gaming World!</p>
+
+<!-- SNAKE GAME -->
+
+<section class="game">
+
+<h2>🐍 Snake Game</h2>
+
+<h3>Score: <span id="score">0</span></h3>
+
+<canvas id="board" width="320" height="320"></canvas>
+
+<p id="message">Press START to play</p>
+
+<button onclick="startGame()">START GAME</button>
+
+<div class="controls">
+<div>
+<button onclick="change(0,-1)">▲</button>
+</div>
+
+<button onclick="change(-1,0)">◀</button>
+<button onclick="change(0,1)">▼</button>
+<button onclick="change(1,0)">▶</button>
+</div>
+
+</section>
+
+<!-- TIC TAC TOE -->
+
+<section class="game">
+
+<h2>⭕ Tic Tac Toe ❌</h2>
+
+<p>Player X vs Player O</p>
+
+<div class="ttt-board">
+
+<button class="cell" onclick="playTTT(0)"></button>
+<button class="cell" onclick="playTTT(1)"></button>
+<button class="cell" onclick="playTTT(2)"></button>
+<button class="cell" onclick="playTTT(3)"></button>
+<button class="cell" onclick="playTTT(4)"></button>
+<button class="cell" onclick="playTTT(5)"></button>
+<button class="cell" onclick="playTTT(6)"></button>
+<button class="cell" onclick="playTTT(7)"></button>
+<button class="cell" onclick="playTTT(8)"></button>
+
+</div>
+
+<h3 id="tttMessage">Player X's Turn</h3>
+
+<p>
+X Wins: <span id="xScore">0</span>
+|
+O Wins: <span id="oScore">0</span>
+</p>
+
+<button onclick="resetTTT()">RESTART GAME</button>
+
+</section>
+
+</main>
+
+<footer>
+© 2026 GAMER ZONE
+</footer>
+
+<script>
+
+// ====================
+// SNAKE GAME
+// ====================
+
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
+
+const size=16;
+let snake=[];
+let food={x:5,y:5};
+let dx=1,dy=0;
+let score=0;
+let timer=null;
+let playing=false;
+
+function placeFood(){
+
+do{
+food={
+x:Math.floor(Math.random()*20),
+y:Math.floor(Math.random()*20)
+};
+}while(snake.some(p=>p.x===food.x&&p.y===food.y));
+
+}
+
+function draw(){
+
+ctx.fillStyle="#020604";
+ctx.fillRect(0,0,320,320);
+
+ctx.fillStyle="#39ff88";
+
+snake.forEach(p=>{
+ctx.fillRect(p.x*size,p.y*size,14,14);
+});
+
+ctx.fillStyle="#ff4545";
+ctx.fillRect(food.x*size,food.y*size,14,14);
+
+}
+
+function startGame(){
+
+clearInterval(timer);
+
+snake=[
+{x:10,y:10},
+{x:9,y:10}
+];
+
+dx=1;
+dy=0;
+score=0;
+playing=true;
+
+document.getElementById("score").textContent=score;
+document.getElementById("message").textContent="Game Started!";
+
+placeFood();
+draw();
+
+timer=setInterval(move,140);
+
+}
+
+function change(x,y){
+
+if(!playing)return;
+if(x===-dx&&y===-dy)return;
+
+dx=x;
+dy=y;
+
+}
+
+function move(){
+
+const head={
+x:snake[0].x+dx,
+y:snake[0].y+dy
+};
+
+const eating=head.x===food.x&&head.y===food.y;
+
+if(
+head.x<0||head.x>=20||
+head.y<0||head.y>=20||
+snake.slice(0,eating?snake.length:snake.length-1)
+.some(p=>p.x===head.x&&p.y===head.y)
+){
+
+playing=false;
+clearInterval(timer);
+
+document.getElementById("message").textContent="Game Over! Press START";
+
+return;
+
+}
+
+snake.unshift(head);
+
+if(eating){
+
+score++;
+
+document.getElementById("score").textContent=score;
+
+placeFood();
+
+}else{
+
+snake.pop();
+
+}
+
+draw();
+
+}
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowUp")change(0,-1);
+if(e.key==="ArrowDown")change(0,1);
+if(e.key==="ArrowLeft")change(-1,0);
+if(e.key==="ArrowRight")change(1,0);
+
+});
+
+draw();
+
+
+// ====================
+// TIC TAC TOE GAME
+// ====================
+
+let cells=["","","","","","","","",""];
+
+let current="X";
+let gameOver=false;
+
+let xWins=0;
+let oWins=0;
+
+const winning=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+const boxes=document.querySelectorAll(".cell");
+
+function playTTT(index){
+
+if(gameOver)return;
+
+if(cells[index]!=="")return;
+
+cells[index]=current;
+
+boxes[index].textContent=current;
+
+let winner=winning.find(line=>
+line.every(i=>cells[i]===current)
+);
+
+if(winner){
+
+gameOver=true;
+
+document.getElementById("tttMessage").textContent=
+"🎉 Player "+current+" Wins!";
+
+if(current==="X"){
+
+xWins++;
+
+document.getElementById("xScore").textContent=xWins;
+
+}else{
+
+oWins++;
+
+document.getElementById("oScore").textContent=oWins;
+
+}
+
+return;
+
+}
+
+if(!cells.includes("")){
+
+gameOver=true;
+
+document.getElementById("tttMessage").textContent=
+"🤝 It's a Draw!";
+
+return;
+
+}
+
+current=current==="X"?"O":"X";
+
+document.getElementById("tttMessage").textContent=
+"Player "+current+"'s Turn";
+
+}
+
+function resetTTT(){
+
+cells=["","","","","","","","",""];
+
+current="X";
+gameOver=false;
+
+boxes.forEach(box=>{
+box.textContent="";
+});
+
+document.getElementById("tttMessage").textContent=
+"Player X's Turn";
+
+}
+
+</script>
+
+</body>
+</html>
